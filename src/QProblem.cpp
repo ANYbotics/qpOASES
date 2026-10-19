@@ -1418,8 +1418,14 @@ returnValue QProblem::solveInitialQP(	const real_t* const xOpt, const real_t* co
 	}
 
 	/* ... and setup QP data of an auxiliary QP having an optimal solution
-	 * as specified by the user (or xOpt = yOpt = 0, by default). */
-	if ( setupAuxiliaryQPgradient( ) != SUCCESSFUL_RETURN )
+	 * as specified by the user (or xOpt = yOpt = 0, by default).
+	 * With x = y = 0, the gradient y - H*x + A'*yC is zero. */
+	if ( ( xOpt == 0 ) && ( yOpt == 0 ) )
+	{
+		for( i=0; i<nV; ++i )
+			g[i] = 0.0;
+	}
+	else if ( setupAuxiliaryQPgradient( ) != SUCCESSFUL_RETURN )
 	{
 		delete[] ubA_original; delete[] lbA_original; delete[] ub_original; delete[] lb_original; delete[] g_original;
 		return THROWERROR( RET_INIT_FAILED );
@@ -5840,8 +5846,9 @@ returnValue QProblem::setupQPdata(	SymmetricMatrix *_H, const real_t* const _g, 
 		setLBA( _lbA );
 		setUBA( _ubA );
 
-		/* 3) Only load constraint matrix after setting up vectors! */
-		setA( _A );
+		/* 3) Only load constraint matrix after setting up vectors!
+		 *    Ax is set up by solveInitialQP, which every caller runs next. */
+		setA( _A,BT_FALSE );
 	}
 
 	return SUCCESSFUL_RETURN;
@@ -5871,8 +5878,9 @@ returnValue QProblem::setupQPdata(	const real_t* const _H, const real_t* const _
 		setLBA( _lbA );
 		setUBA( _ubA );
 
-		/* 3) Only load constraint matrix after setting up vectors! */
-		setA( _A );
+		/* 3) Only load constraint matrix after setting up vectors!
+		 *    Ax is set up by solveInitialQP, which every caller runs next. */
+		setA( _A,BT_FALSE );
 	}
 
 	return SUCCESSFUL_RETURN;

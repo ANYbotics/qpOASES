@@ -953,17 +953,19 @@ class QProblem : public QProblemB
 
 
 		/** Sets constraint matrix of the QP. \n
-			Note: Also internal vector Ax is recomputed!
+			Note: Also internal vector Ax is recomputed, or set to zero if updateAx is BT_FALSE!
 		 *	\return SUCCESSFUL_RETURN \n
 		 *			RET_INVALID_ARGUMENTS */
-		inline returnValue setA(	Matrix *A_new	/**< New constraint matrix (a shallow copy is made). */
+		inline returnValue setA(	Matrix *A_new,	/**< New constraint matrix (a shallow copy is made). */
+									BooleanType updateAx = BT_TRUE	/**< Whether to recompute Ax, Ax_l and Ax_u (BT_FALSE sets them to zero). */
 									);
 
 		/** Sets dense constraint matrix of the QP. \n
-			Note: Also internal vector Ax is recomputed!
+			Note: Also internal vector Ax is recomputed, or set to zero if updateAx is BT_FALSE!
 		 *	\return SUCCESSFUL_RETURN \n
 		 *			RET_INVALID_ARGUMENTS */
-		inline returnValue setA(	const real_t* const A_new	/**< New dense constraint matrix (with correct dimension!), a shallow copy is made. */
+		inline returnValue setA(	const real_t* const A_new,	/**< New dense constraint matrix (with correct dimension!), a shallow copy is made. */
+									BooleanType updateAx = BT_TRUE	/**< Whether to recompute Ax, Ax_l and Ax_u (BT_FALSE sets them to zero). */
 									);
 
 

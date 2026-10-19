@@ -104,7 +104,7 @@ inline int_t QProblem::getNIAC( ) const
 /*
  *	s e t A
  */
-inline returnValue QProblem::setA( Matrix *A_new )
+inline returnValue QProblem::setA( Matrix *A_new, BooleanType updateAx )
 {
 	int_t j;
 	int_t nV = getNV( );
@@ -125,14 +125,24 @@ inline returnValue QProblem::setA( Matrix *A_new )
 	A = A_new;
 	freeConstraintMatrix = BT_FALSE;
 
-	A->times(1, 1.0, x, nV, 0.0, Ax, nC);
+	if ( updateAx == BT_TRUE )
+		A->times(1, 1.0, x, nV, 0.0, Ax, nC);
 
 	A->getRowNorm(tempC);
 
 	for( j=0; j<nC; ++j )
 	{
-		Ax_u[j] = ubA[j] - Ax[j];
-		Ax_l[j] = Ax[j] - lbA[j];
+		if ( updateAx == BT_TRUE )
+		{
+			Ax_u[j] = ubA[j] - Ax[j];
+			Ax_l[j] = Ax[j] - lbA[j];
+		}
+		else
+		{
+			Ax[j] = 0.0;
+			Ax_u[j] = 0.0;
+			Ax_l[j] = 0.0;
+		}
 		// (ckirches) disable constraints with empty rows	
 		if ( isZero( tempC[j] ) == BT_TRUE )
 			constraints.setType ( j, ST_DISABLED );
@@ -146,7 +156,7 @@ inline returnValue QProblem::setA( Matrix *A_new )
 /*
  *	s e t A
  */
-inline returnValue QProblem::setA( const real_t* const A_new )
+inline returnValue QProblem::setA( const real_t* const A_new, BooleanType updateAx )
 {
 	int_t j;
 	int_t nV = getNV( );
@@ -167,6 +177,17 @@ inline returnValue QProblem::setA( const real_t* const A_new )
 	}
 	A = dA = new DenseMatrix(nC, nV, nV, (real_t*) A_new);
 	freeConstraintMatrix = BT_TRUE;
+
+	if ( updateAx == BT_FALSE )
+	{
+		for( j=0; j<nC; ++j )
+		{
+			Ax[j] = 0.0;
+			Ax_u[j] = 0.0;
+			Ax_l[j] = 0.0;
+		}
+		return SUCCESSFUL_RETURN;
+	}
 
 	A->times(1, 1.0, x, nV, 0.0, Ax, nC);
 

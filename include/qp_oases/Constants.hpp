@@ -39,6 +39,11 @@
 #include <qp_oases/Types.hpp>
 
 
+/** Revision of the ANYbotics changes on top of qpOASES 3.2.1, raised by each change that alters
+ *	behaviour. 2: QProblem::init skips the products whose results it discards or knows to be zero. */
+#define QPOASES_ANYBOTICS_PATCH_LEVEL 2
+
+
 BEGIN_NAMESPACE_QPOASES
 
 
