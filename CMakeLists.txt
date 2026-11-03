@@ -29,7 +29,7 @@
 # NOTE(apoghosov): The comment above is just for historical reasons ... the package was migrated to ROS2 and the file
 # was changed.
 
-cmake_minimum_required(VERSION 3.16.3)
+cmake_minimum_required(VERSION 3.28)
 project(qp_oases)
 
 set(CMAKE_CXX_STANDARD 17)
