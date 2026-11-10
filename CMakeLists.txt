@@ -150,6 +150,7 @@ if(BUILD_TESTING)
     test/TestIdentitySQProblem.cpp
     test/TestIndexList.cpp
     test/TestInfeasible1.cpp
+    test/TestInitShortcuts.cpp
     test/TestJanick1.cpp
     test/TestJanick2.cpp
     test/TestMatrices.cpp
