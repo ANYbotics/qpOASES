@@ -7,8 +7,7 @@
   <author email="joachim.ferreau@ch.abb.com">Hans Joachim Ferreau</author>
   <author email="potschka@iwr.uni-heidelberg.de">Andreas Potschka</author>
   <author email="christian.kirches@iwr.uni-heidelberg.de">Christian Kirches</author>
-  <maintainer email="psankar@anybotics.com">Prajish Sankar</maintainer>
-  <maintainer email="jjunger@anybotics.com">Jonas Junger</maintainer>
+  <maintainer email="support@anybotics.com">ANYbotics</maintainer>
   <license>LGPLv2.1</license>
   <url type="website">https://github.com/anybotics/qpOASES</url>
   <buildtool_depend>ament_cmake</buildtool_depend>
