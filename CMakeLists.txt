@@ -26,30 +26,25 @@
 ##     Version:   3.2.1
 ##
 
-# NOTE(apoghosov): The comment above is just for historical reasons ... the package was migrated to ROS2 and the file
-# was changed.
+# Builds the library as the plain CMake package qp_oases, which exports the target qp_oases::qp_oases and installs the
+# headers as <qp_oases/...>.
 
 cmake_minimum_required(VERSION 3.28)
-project(qp_oases)
+project(qp_oases VERSION 3.2.1 LANGUAGES CXX)
+
+option(BUILD_TESTING "Build the examples and the tests" OFF)
+
+include(GNUInstallDirs)
+include(CMakePackageConfigHelpers)
 
 set(CMAKE_CXX_STANDARD 17)
 # Vendored upstream qpOASES: its warnings are not ours to fix.
 set(CMAKE_COMPILE_WARNING_AS_ERROR OFF)
 
 add_compile_options(-Wall -pedantic -Wfloat-equal -Wshadow -DLINUX -finline-functions -D__NO_COPYRIGHT__ -D__SUPPRESSANYOUTPUT__ -D__AVOID_LA_NAMING_CONFLICTS__)
-
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-
 add_compile_options(-Wno-overloaded-virtual)
 
-set(PACKAGE_DEPENDENCIES
-  )
-
-find_package(ament_cmake REQUIRED)
-
-foreach(PKG ${PACKAGE_DEPENDENCIES})
-  find_package(${PKG} REQUIRED)
-endforeach()
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 add_library(${PROJECT_NAME} SHARED
   src/BLASReplacement.cpp
@@ -71,40 +66,55 @@ add_library(${PROJECT_NAME} SHARED
   src/SubjectTo.cpp
   src/Utils.cpp
   )
+add_library(${PROJECT_NAME}::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
+
+# The SONAME of upstream qpOASES 3.2.
+set_target_properties(${PROJECT_NAME} PROPERTIES
+  VERSION ${PROJECT_VERSION}
+  SOVERSION ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
+  )
 
 target_include_directories(${PROJECT_NAME}
   PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-    $<INSTALL_INTERFACE:include/${PROJECT_NAME}>
+    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
   )
 
-ament_target_dependencies(${PROJECT_NAME} ${PACKAGE_DEPENDENCIES})
-
 install(DIRECTORY include/
-  DESTINATION include/${PROJECT_NAME}
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
   )
 
 install(TARGETS ${PROJECT_NAME}
-  EXPORT export_${PROJECT_NAME}
-  LIBRARY DESTINATION lib
-  ARCHIVE DESTINATION lib
-  RUNTIME DESTINATION bin
+  EXPORT ${PROJECT_NAME}Targets
+  LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+  ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+  RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
   )
 
-ament_export_targets(export_${PROJECT_NAME} HAS_LIBRARY_TARGET)
+set(CONFIG_INSTALL_DIR ${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME})
+install(EXPORT ${PROJECT_NAME}Targets
+  NAMESPACE ${PROJECT_NAME}::
+  DESTINATION ${CONFIG_INSTALL_DIR}
+  )
+configure_package_config_file(cmake/${PROJECT_NAME}Config.cmake.in
+  ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}Config.cmake
+  INSTALL_DESTINATION ${CONFIG_INSTALL_DIR}
+  )
+write_basic_package_version_file(${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}ConfigVersion.cmake
+  COMPATIBILITY SameMinorVersion
+  )
+install(FILES
+  ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}Config.cmake
+  ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}ConfigVersion.cmake
+  DESTINATION ${CONFIG_INSTALL_DIR}
+  )
 
 ##########
 ## Test ##
 ##########
 
 if(BUILD_TESTING)
-  
-  ############################################################
-  ######################### examples #########################
-  ############################################################
-
-  # compile qpOASES examples
-  # FIXME(apoghosov): do we really need to compile them?
+  enable_testing()
 
   set(EXAMPLE_NAMES
     example1
@@ -121,20 +131,18 @@ if(BUILD_TESTING)
     )
 
   foreach(ELEMENT ${EXAMPLE_NAMES})
-
     add_executable(${PROJECT_NAME}_${ELEMENT}
       examples/${ELEMENT}.cpp
       )
-
     target_link_libraries(${PROJECT_NAME}_${ELEMENT}
       ${PROJECT_NAME}
       )
+  endforeach()
 
-  endforeach(ELEMENT ${EXAMPLE_NAMES})
+  find_package(GTest REQUIRED)
+  include(GoogleTest)
 
-  find_package(ament_cmake_gtest REQUIRED)
-  
-  ament_add_gtest(test_${PROJECT_NAME}
+  add_executable(test_${PROJECT_NAME}
     test/TestExample1.cpp
     test/TestExample1a.cpp
     test/TestExample1b.cpp
@@ -158,11 +166,6 @@ if(BUILD_TESTING)
     test/TestSmallSchur.cpp
     test/TestVanBareIsUnboundedQP.cpp
     )
-
-  target_link_libraries(test_${PROJECT_NAME} ${PROJECT_NAME})
-
-
-
+  target_link_libraries(test_${PROJECT_NAME} ${PROJECT_NAME} GTest::gtest_main)
+  add_test(NAME test_${PROJECT_NAME} COMMAND test_${PROJECT_NAME})
 endif()
-
-ament_package()

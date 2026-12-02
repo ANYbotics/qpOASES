@@ -1,0 +1,8 @@
+@PACKAGE_INIT@
+
+include("${CMAKE_CURRENT_LIST_DIR}/qp_oasesTargets.cmake")
+
+# Read by ament_target_dependencies(), so ament packages can keep listing qp_oases there.
+set(qp_oases_TARGETS qp_oases::qp_oases)
+
+check_required_components(qp_oases)
